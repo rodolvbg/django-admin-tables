@@ -9,6 +9,7 @@ import re
 import pytest
 from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.test import modify_settings, override_settings
 from gallery.models import Album, Image
 from playwright.sync_api import Error, Page, expect
 
@@ -504,3 +505,81 @@ class TestListEditableAutosave(_AdminE2ETestCase):
         assert dialogs == []
         album.refresh_from_db()
         assert album.title == "Summer"
+
+
+class TestRowLinks(_AdminE2ETestCase):
+    """The example: ImageAdmin's changelist, AlbumAdmin's image inline."""
+
+    def test_a_click_on_a_changelist_row_opens_it(self):
+        album = self.create_album(images=(("Beach", True), ("City", False)))
+        self.login()
+        page = self.page
+        page.goto(f"{self.live_server_url}/admin/gallery/image/?o=1")
+        city = Image.objects.get(title="City")
+
+        # Its own to click: the checkbox, a field's link, a button.
+        row = page.locator("#result_list tbody tr", has_text="City")
+        row.locator(".action-select").click()
+        expect(row.locator(".action-select")).to_be_checked()
+        expect(page).to_have_url(re.compile(r"/image/\?o=1$"))
+
+        # Anywhere else: the image.
+        row.locator("td.field-is_primary").click()
+        expect(page).to_have_url(re.compile(rf"/image/{city.pk}/change/$"))
+        page.go_back()
+
+        # Ctrl/Cmd: in a new tab.
+        with page.context.expect_page() as info:
+            page.locator("#result_list tbody tr", has_text="Beach").locator(
+                "td.field-is_primary"
+            ).click(modifiers=["ControlOrMeta"])
+        beach = Image.objects.get(title="Beach")
+        expect(info.value).to_have_url(re.compile(rf"/image/{beach.pk}/change/$"))
+        expect(page).to_have_url(re.compile(r"/image/\?o=1$"))
+        assert album
+
+    def test_a_click_on_an_inline_row_opens_it(self):
+        album = self.create_album(images=(("Beach", True),))
+        self.login()
+        self.open_change_page(album)
+        page = self.page
+        row = page.locator("#images-group tr.has_original").first
+        # Its fields are its own.
+        row.locator("input[name$='-title']").click()
+        expect(page).to_have_url(re.compile(rf"/album/{album.pk}/change/$"))
+        row.locator("td.original").click()
+        beach = Image.objects.get(title="Beach")
+        expect(page).to_have_url(re.compile(rf"/image/{beach.pk}/change/$"))
+
+
+@modify_settings(INSTALLED_APPS={"prepend": "unfold"})
+@override_settings(ROOT_URLCONF="example.urls_unfold")
+class TestRowLinksUnfold(_AdminE2ETestCase):
+    def login(self) -> None:
+        get_user_model().objects.create_superuser(
+            "admin", "admin@example.com", "password"
+        )
+        self.page.goto(f"{self.live_server_url}/admin/login/?next=/admin/")
+        self.page.fill('input[name="username"]', "admin")
+        self.page.fill('input[name="password"]', "password")
+        self.page.click('#login-form [type="submit"]')
+        expect(self.page).to_have_url(f"{self.live_server_url}/admin/")
+
+    def test_changelist_and_inline_rows(self):
+        album = self.create_album(images=(("Beach", True),))
+        self.login()
+        page = self.page
+        beach = Image.objects.get(title="Beach")
+        page.goto(f"{self.live_server_url}/admin/gallery/image/")
+        page.locator("#result_list tr.data-row td.field-is_primary").click()
+        expect(page).to_have_url(re.compile(rf"/image/{beach.pk}/change/$"))
+
+        self.open_change_page(album)
+        row = page.locator(
+            "#images-group tr.form-row",
+            has=page.locator("input[name$='-title'][value='Beach']"),
+        )
+        row.locator("input[name$='-title']").click()
+        expect(page).to_have_url(re.compile(rf"/album/{album.pk}/change/$"))
+        row.locator("td.field-is_featured").click(position={"x": 2, "y": 2})
+        expect(page).to_have_url(re.compile(rf"/image/{beach.pk}/change/$"))

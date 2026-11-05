@@ -17,6 +17,7 @@
     <script src="{% static 'django_admin_tables/columns.js' %}"></script>
   {% endif %}
   {% if django_admin_tables_autosave %}{{ django_admin_tables_autosave|json_script:"django-admin-tables-autosave" }}{% endif %}
+  {% if django_admin_tables_row_links %}{{ django_admin_tables_row_links|json_script:"django-admin-tables-row-links" }}{% endif %}
 {% endblock %}
 
 {% block search %}

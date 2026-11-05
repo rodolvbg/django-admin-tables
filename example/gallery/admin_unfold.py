@@ -27,6 +27,7 @@ class ImageTabularInline(AdminTablesMixin, TabularInline):
         ),
     ]
     row_actions = ["toggle_featured", "delete"]
+    row_link = True  # a click on a row opens the image
 
     @row_action(permissions=["change"])
     def toggle_featured(self, request, obj):
@@ -76,6 +77,7 @@ class ImageAdmin(AdminTablesMixin, ModelAdmin):
     list_display_hidden = ("is_featured",)
     responsive_columns = {"album": "md"}
     row_actions = ["view", "toggle_featured", "delete"]
+    row_link = True  # a click on a row opens the image
     footer_rows = [
         (
             "Total",

@@ -22,6 +22,8 @@ mixin, for Django's own admin and [django-unfold](docs/themes/unfold.md):
   on the changelist and in inlines.
 - **[Row actions](#row-actions)** — buttons on each row ("Feature",
   "Delete"…), on the changelist and in inlines.
+- **[Row links](#row-links)** — a click anywhere on a row opens it, on
+  the changelist and in tabular inlines.
 - **[Selectable rows](#selectable-rows)** — which rows of the changelist
   can be selected for an action, object by object.
 - **[Autosave](#autosave)** — `list_editable` fields that save themselves
@@ -67,6 +69,7 @@ class ImageAdmin(AdminTablesMixin, admin.ModelAdmin):
     responsive_columns = {"album": "md"}  # responsive columns
     footer_rows = [("Total", {"title": Count("pk")})]  # footer rows
     row_actions = ["view", "delete"]  # row actions
+    row_link = True  # row links
     radio_select_exclusive_fields = ("is_primary",)  # exclusive radio fields
 
 
@@ -457,6 +460,45 @@ Override `row_actions_template` (extending
 `django_admin_tables/row_actions.html`) to change the markup. System
 checks report an action that isn't a method nor a built-in one
 (`django_admin_tables.E008`).
+
+## Row links
+
+A click anywhere on a row opens it — not only on its first column's link:
+
+```python
+@admin.register(Image)
+class ImageAdmin(AdminTablesMixin, admin.ModelAdmin):
+    row_link = True
+
+
+class ImageInline(AdminTablesMixin, admin.TabularInline):
+    model = Image
+    row_link = True
+
+    def get_row_link(self, request, obj):  # optional: where it leads
+        return reverse("image-detail", args=[obj.pk])  # None: not a link
+```
+
+- By default, the object's change page (read-only, for those who may only
+  view it) in the same admin site. None — the row isn't a link — for those
+  who may not see it, or a model the site hasn't registered.
+  `get_row_link(request, obj)` changes where each row leads; overriding it
+  turns the links on, without `row_link`.
+- Not on what's the row's own to click: its links, buttons, fields,
+  checkboxes and labels (`list_editable`, the actions' checkbox, the row
+  actions, Unfold's row toggles) work as always. A click that ends
+  selecting text doesn't open it either.
+- Ctrl/Cmd, Shift or the middle button: in a new tab. The pointer shows
+  the row is a link.
+- On the changelist and in tabular inlines (a stacked inline's form is no
+  row), saved rows only. Not in a popup, where choosing a row picks it for
+  a field.
+- What it costs: no query; one URL per row of the page. Its script,
+  `django_admin_tables/row-links.js`, reads the links from JSON data
+  blocks, and has no inline handlers (a strict Content Security Policy is
+  fine); an inline refreshed in place
+  ([django-admin-inline-controls](https://github.com/rodolvbg/django-admin-inline-controls))
+  brings its own.
 
 ## Selectable rows
 

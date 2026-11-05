@@ -18,7 +18,9 @@ Works with [django-unfold](https://unfoldadmin.com/) as it is, on its
   `md`, `lg`, `xl`, `2xl`), and work on its tabular inlines too, which
   Unfold stacks on phones;
 - the footer rows' `<tfoot>` gets Unfold's colors and cell padding;
-- the row actions are styled like Unfold's buttons.
+- the row actions are styled like Unfold's buttons;
+- the row links leave Unfold's row toggles (`list_sections`) alone, and
+  find an inline's rows in its form groups.
 
 Both in light and dark mode. Tested with django-unfold 0.108.
 

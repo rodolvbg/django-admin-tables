@@ -95,7 +95,7 @@ def do_footer_rows(parser: Parser, token: Token) -> FooterRowsNode:
 
 @register.simple_tag(takes_context=True)
 def django_admin_tables_inline(context: template.Context) -> SafeString:
-    """The inline's own template, with its footer rows."""
+    """The inline's own template, with its footer rows and its row links."""
     formset = context["inline_admin_formset"]
     inline: Any = formset.opts
     extras = inline.django_admin_tables_inline
@@ -103,15 +103,22 @@ def django_admin_tables_inline(context: template.Context) -> SafeString:
     # rendered in this same context, as {% include %} would.
     html = extras["parent"].template.render(context)
     footer = extras.get("footer")
-    if not footer:
-        return mark_safe(html)
-    footer_rows = inline.inline_footer_rows(
-        footer["request"], footer["obj"], formset.formset
-    )
-    return with_footer_rows(
-        context,
-        html,
-        footer_rows,
-        inline.footer_tfoot_template,
-        inline.footer_summary_template,
-    )
+    if footer:
+        html = with_footer_rows(
+            context,
+            html,
+            inline.inline_footer_rows(
+                footer["request"], footer["obj"], formset.formset
+            ),
+            inline.footer_tfoot_template,
+            inline.footer_summary_template,
+        )
+    row_links = extras.get("row_links")
+    if row_links:
+        links = inline.inline_row_links(row_links["request"], formset)
+        if links:
+            # Its rows' links, for row-links.js: a data block of its own.
+            html += json_script({"links": links}).replace(
+                "<script ", '<script class="django-admin-tables-row-links" ', 1
+            )
+    return mark_safe(html)

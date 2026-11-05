@@ -33,6 +33,7 @@ class TestPackage(SimpleTestCase):
             "HideableColumnsMixin",
             "ListEditableAutosaveMixin",
             "RowActionsMixin",
+            "RowLinksMixin",
             "SelectableRowsMixin",
             "UnsavedChangesMixin",
             "row_action",

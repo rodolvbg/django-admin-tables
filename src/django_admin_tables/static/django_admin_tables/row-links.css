@@ -1,0 +1,5 @@
+/* RowLinksMixin: a row that opens its link, wherever it's clicked. */
+
+tr.django-admin-tables-row-link {
+    cursor: pointer;
+}

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Row links (`RowLinksMixin`, in `AdminTablesMixin` too): `row_link =
+  True` makes a click anywhere on a row of the changelist, or of a tabular
+  inline, open it — its change page by default, or `get_row_link(request,
+  obj)`'s URL. Not on the row's own links, buttons and fields, nor when
+  selecting text; Ctrl/Cmd, Shift or the middle button open it in a new
+  tab. Not in popups.
+
 ## [0.1.3] - 2026-10-28
 
 ### Removed

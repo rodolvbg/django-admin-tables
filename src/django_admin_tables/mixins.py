@@ -6,6 +6,7 @@ from .fk_links import ForeignKeyLinkMixin
 from .footer import FooterRowsMixin
 from .radio_select import ExclusiveRadioFieldsMixin
 from .row_actions import RowActionsMixin
+from .row_links import RowLinksMixin
 from .selection import SelectableRowsMixin
 from .unsaved import UnsavedChangesMixin
 
@@ -16,6 +17,7 @@ class AdminTablesMixin(
     FooterRowsMixin,
     ListEditableAutosaveMixin,
     RowActionsMixin,
+    RowLinksMixin,
     SelectableRowsMixin,
     UnsavedChangesMixin,
     ExclusiveRadioFieldsMixin,
@@ -33,11 +35,11 @@ class AdminTablesMixin(
 
     Each extra is off until its option is set
     (``list_display_foreign_key_links``, ``list_display_hideable``,
-    ``responsive_columns``, ``footer_rows``, ``row_actions``,
+    ``responsive_columns``, ``footer_rows``, ``row_actions``, ``row_link``,
     ``list_editable_autosave``,
     ``radio_select_exclusive_fields``), and works as the mixin of its own
     (``ForeignKeyLinkMixin``, ``HideableColumnsMixin``, ``FooterRowsMixin``,
-    ``RowActionsMixin``, ``ListEditableAutosaveMixin``,
+    ``RowActionsMixin``, ``RowLinksMixin``, ``ListEditableAutosaveMixin``,
     ``ExclusiveRadioFieldsMixin``) does. Every row can be selected for an
     action unless ``is_row_selectable()`` says otherwise
     (``SelectableRowsMixin``). Foreign key links and hideable columns only
