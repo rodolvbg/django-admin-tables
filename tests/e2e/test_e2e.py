@@ -523,6 +523,14 @@ class TestRowLinks(_AdminE2ETestCase):
         expect(row.locator(".action-select")).to_be_checked()
         expect(page).to_have_url(re.compile(r"/image/\?o=1$"))
 
+        # It looks it: highlighted as it's hovered (not while selected).
+        other = page.locator("#result_list tbody tr", has_text="Beach")
+        idle = other.evaluate("tr => getComputedStyle(tr).backgroundColor")
+        other.locator("td.field-is_primary").hover()
+        hovered = other.evaluate("tr => getComputedStyle(tr).backgroundColor")
+        assert hovered != idle
+        assert other.evaluate("tr => getComputedStyle(tr).cursor") == "pointer"
+
         # Anywhere else: the image.
         row.locator("td.field-is_primary").click()
         expect(page).to_have_url(re.compile(rf"/image/{city.pk}/change/$"))

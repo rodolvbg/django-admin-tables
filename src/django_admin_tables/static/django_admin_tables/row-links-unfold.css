@@ -1,0 +1,23 @@
+/* RowLinksMixin with django-unfold: the background of its changelist's rows
+   as they're hovered (.data-row), on its inlines' too — each form's rows
+   at once (its title's and its fields') —, light and dark; unless
+   --django-admin-tables-row-link-hover says another. */
+
+tr.django-admin-tables-row-link:hover,
+tbody.form-group:has(> tr.django-admin-tables-row-link:hover)
+    > tr:not(.form-nested) {
+    background-color: var(
+        --django-admin-tables-row-link-hover,
+        var(--color-base-100)
+    );
+}
+
+.dark tr.django-admin-tables-row-link:hover,
+.dark
+    tbody.form-group:has(> tr.django-admin-tables-row-link:hover)
+    > tr:not(.form-nested) {
+    background-color: var(
+        --django-admin-tables-row-link-hover,
+        color-mix(in oklab, var(--color-base-50) 4%, transparent)
+    );
+}

@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   inline, open it — its change page by default, or `get_row_link(request,
   obj)`'s URL. Not on the row's own links, buttons and fields, nor when
   selecting text; Ctrl/Cmd, Shift or the middle button open it in a new
-  tab. Not in popups.
+  tab. Not in popups. Hovered, it's highlighted (the admin's or Unfold's
+  colors; `--django-admin-tables-row-link-hover` for another).
 
 ## [0.1.3] - 2026-10-28
 

@@ -488,8 +488,18 @@ class ImageInline(AdminTablesMixin, admin.TabularInline):
   checkboxes and labels (`list_editable`, the actions' checkbox, the row
   actions, Unfold's row toggles) work as always. A click that ends
   selecting text doesn't open it either.
-- Ctrl/Cmd, Shift or the middle button: in a new tab. The pointer shows
-  the row is a link.
+- Ctrl/Cmd, Shift or the middle button: in a new tab.
+- It looks it: the pointer, and a background as it's hovered — the
+  admin's colors, light and dark (Unfold's: those of its changelist's own
+  rows, on its inlines too, each form at once). A selected row keeps its
+  color. Another one, or none:
+
+  ```css
+  :root { --django-admin-tables-row-link-hover: #eef6fb; }  /* or transparent */
+  ```
+
+  (in a stylesheet of the admin's, `admin/base_site.html`'s `extrastyle`
+  block, say; or `tr.django-admin-tables-row-link:hover` for more).
 - On the changelist and in tabular inlines (a stacked inline's form is no
   row), saved rows only. Not in a popup, where choosing a row picks it for
   a field.
@@ -499,6 +509,10 @@ class ImageInline(AdminTablesMixin, admin.TabularInline):
   fine); an inline refreshed in place
   ([django-admin-inline-controls](https://github.com/rodolvbg/django-admin-inline-controls))
   brings its own.
+
+![The images' changelist, the pointer on Harbor's row: it's highlighted](docs/screenshots/row-links.png)
+
+![An album's images inline in Unfold, the pointer on Snowy Peak's row: its title and fields highlighted](docs/screenshots/row-links-inline-unfold.png)
 
 ## Selectable rows
 

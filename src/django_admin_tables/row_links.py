@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from django.apps import apps
 from django.contrib.admin.options import IS_POPUP_VAR
 from django.contrib.admin.utils import quote
 from django.forms import Media
@@ -98,8 +99,8 @@ class RowLinksMixin(TableTemplatesMixin):
     def media(self) -> Media:
         media = super().media
         if self.uses_row_links:
-            media += Media(
-                css={"all": ["django_admin_tables/row-links.css"]},
-                js=["django_admin_tables/row-links.js"],
-            )
+            css = ["django_admin_tables/row-links.css"]
+            if apps.is_installed("unfold"):
+                css.append("django_admin_tables/row-links-unfold.css")
+            media += Media(css={"all": css}, js=["django_admin_tables/row-links.js"])
         return media

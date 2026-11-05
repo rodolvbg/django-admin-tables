@@ -2,6 +2,7 @@
 
 import json
 import re
+from unittest import mock
 
 from django.contrib import admin
 from django.contrib.auth.models import Permission, User
@@ -116,6 +117,18 @@ class TestOptions(TestCase):
         model_admin = Admin(Image, admin.site)
         assert not model_admin.uses_row_links
         assert "row-links.js" not in str(model_admin.media)
+
+    def test_unfolds_colors_with_unfold(self):
+        class Admin(RowLinksMixin, admin.ModelAdmin):
+            row_link = True
+
+        media = str(Admin(Image, admin.site).media)
+        assert "row-links.css" in media
+        assert "row-links-unfold.css" not in media
+        with mock.patch(
+            "django_admin_tables.row_links.apps.is_installed", return_value=True
+        ):
+            assert "row-links-unfold.css" in str(Admin(Image, admin.site).media)
 
     def test_its_own_link(self):
         class Admin(RowLinksMixin, admin.ModelAdmin):

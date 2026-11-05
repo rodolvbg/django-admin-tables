@@ -1,5 +1,18 @@
-/* RowLinksMixin: a row that opens its link, wherever it's clicked. */
+/* RowLinksMixin: a row that opens its link, wherever it's clicked — the
+   pointer, and a background as it's hovered.
+
+   --django-admin-tables-row-link-hover: that background (by default, a bit
+   of the admin's text color on its background: apart from both its stripes,
+   light and dark); "transparent" for none. A selected row (its action
+   checkbox) keeps the admin's color. */
 
 tr.django-admin-tables-row-link {
     cursor: pointer;
+}
+
+tr.django-admin-tables-row-link:hover {
+    background-color: var(
+        --django-admin-tables-row-link-hover,
+        color-mix(in srgb, var(--body-fg) 15%, var(--body-bg))
+    );
 }
