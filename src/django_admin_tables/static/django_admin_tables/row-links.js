@@ -104,10 +104,14 @@
     });
     // The rows that are links look it, as the pointer reaches them.
     document.addEventListener("mouseover", (event) => {
-        const row = event.target instanceof Element && event.target.closest("tr");
+        const row =
+            event.target instanceof Element && event.target.closest("tr");
         if (row && !row.dataset.djangoAdminTablesRowLink) {
             row.dataset.djangoAdminTablesRowLink = linkOf(row) ? "on" : "off";
-            row.classList.toggle(CLASS, row.dataset.djangoAdminTablesRowLink === "on");
+            row.classList.toggle(
+                CLASS,
+                row.dataset.djangoAdminTablesRowLink === "on",
+            );
         }
     });
 })();

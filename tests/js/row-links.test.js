@@ -1,4 +1,12 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from "vitest";
 
 const SCRIPT =
     "../../src/django_admin_tables/static/django_admin_tables/row-links.js";
@@ -171,7 +179,11 @@ describe("row-links.js", () => {
         click(cell(".title td"));
         click(cell(".nested-note"));
         click(cell(".pad")); // Around the nested inline: neither.
-        expect(here()).toEqual([["/images/1/"], ["/images/1/"], ["/nested/1/"]]);
+        expect(here()).toEqual([
+            ["/images/1/"],
+            ["/images/1/"],
+            ["/nested/1/"],
+        ]);
     });
 
     it("nothing without its data, or with broken data", () => {
@@ -200,7 +212,9 @@ describe("row-links.js", () => {
         over(cell(".data-row .field-title"));
         over(document.body);
         document.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-        const rows = document.querySelectorAll("tr.django-admin-tables-row-link");
+        const rows = document.querySelectorAll(
+            "tr.django-admin-tables-row-link",
+        );
         expect(rows).toHaveLength(1);
         expect(cell(".data-row").dataset.djangoAdminTablesRowLink).toBe("off");
     });
